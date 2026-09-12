@@ -70,7 +70,9 @@ for %%f in (%smartscreenFiles%) do (
     )
 )
 
-call :GO & exit /b
+call :restart
+call :go
+if errorlevel 2 (goto main) else (exit /b)
 
 :REMOVE_ANTIVIRUS
 echo. & echo Removing Windows Defender Antivirus Components
@@ -80,6 +82,9 @@ for /r "script\Remove_defender" %%f in (*.reg) do (
 call :GO & exit /b
 
 :VERIFY_DEFENDER
+call :restart
+call :go
+if errorlevel 2 (goto main) else (exit /b)
 cls
 set /a OK=0
 set /a WARN=0
@@ -204,6 +209,14 @@ exit /b
 :ko
 set /a KO+=1
 echo [KO]   %~1
+:restart
+echo. & echo Restarting your device is necessary to apply changes
+choice /C YN /N /M "Do you want to restart now? [Y/n]: "
+if !errorlevel! equ 1 (
+    echo Your device will restart after 5 seconds
+    shutdown /r /t 5
+    timeout /t 3 >nul
+)
 exit /b
 
 :GO
