@@ -44,29 +44,27 @@ if "%choice%"=="0" exit /b
 echo. & echo [ERROR] Invalid selection. Please choose a valid option between (0-4)
 pause & goto main
 
-:REMOVE_DEFENDER_FILES
-echo. & echo Removing Defender files
-start /wait "" "script\PowerRun.exe" /TI /SW:0 "script\files_removal.bat"
-call :GO & exit /b
-
-:REMOVE_DEFENDER
+:remove_defender
 echo. & echo Removing Windows Security UWP App
-start /wait "" "script\PowerRun.exe" powershell.exe -NoProfile -ExecutionPolicy Bypass -File "script\RemoveSecHealthApp.ps1"
+start /wait "" "script\PowerRun.exe" /SW:0 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "script\RemoveSecHealthApp.ps1"
 
 echo Unregister Windows Defender Security Components
 for /r "script\Remove_defender" %%f in (*.reg) do (
-    start /wait "" "script\PowerRun.exe" /TI /SW:0 regedit.exe /s "%%f"
+    start /wait "" "script\PowerRun.exe" /SW:0 regedit.exe /s "%%f"
 )
 
 for /r "script\Remove_SecurityComp" %%f in (*.reg) do (
-    start /wait "" "script\PowerRun.exe" /TI /SW:0 regedit.exe /s "%%f"
+    start /wait "" "script\PowerRun.exe" /SW:0 regedit.exe /s "%%f"
 )
 
 echo Removing SmartScreen files
-set "smartscreenFiles=%windir%\System32\smartscreen.exe %windir%\System32\smartscreen.dll %windir%\System32\smartscreenps.dll"
-for %%f in (%smartscreenFiles%) do (
-    if exist "%%f" (
-        "script\PowerRun.exe" /TI /SW:0 cmd.exe /c del /f /q /a "%%f" >nul 2>&1
+for %%f in (
+    "%windir%\System32\smartscreen.exe"
+    "%windir%\System32\smartscreen.dll"
+    "%windir%\System32\smartscreenps.dll"
+) do (
+    if exist "%%~f" (
+        "script\PowerRun.exe" /SW:0 cmd.exe /c del /f /q /a "%%~f" >nul 2>&1
     )
 )
 
@@ -77,12 +75,19 @@ if errorlevel 2 (goto main) else (exit /b)
 :remove_antivirus
 echo. & echo Removing Windows Defender Antivirus Components
 for /r "script\Remove_defender" %%f in (*.reg) do (
-    start /wait "" "script\PowerRun.exe" /TI /SW:0 regedit.exe /s "%%f"
+    start /wait "" "script\PowerRun.exe" /SW:0 regedit.exe /s "%%f"
 )
 
 call :restart
 call :go
 if errorlevel 2 (goto main) else (exit /b)
+
+:remove_defender_files
+echo. & echo Removing Defender files
+start /wait "" "script\PowerRun.exe" /SW:0 "script\files_removal.bat"
+call :go & goto main
+
+:verify_defender
 cls
 set /a OK=0
 set /a WARN=0
