@@ -17,7 +17,7 @@ taskkill /f /im smartscreen.exe >nul 2>&1
 taskkill /f /im SecHealthUI.exe >nul 2>&1
 
 :: Display menu
-:MAIN_MENU
+:main
 cls
 echo.
 echo                                                 \\!//
@@ -35,14 +35,14 @@ echo.
 echo              ---------------------------------------------------------------------------
 
 echo. & set "choice=" & set /p choice="Select an option: "
-if "%choice%"=="1" goto REMOVE_DEFENDER
-if "%choice%"=="2" goto REMOVE_ANTIVIRUS
-if "%choice%"=="3" goto REMOVE_DEFENDER_FILES
-if "%choice%"=="4" goto VERIFY_DEFENDER
+if "%choice%"=="1" goto remove_defender
+if "%choice%"=="2" goto remove_antivirus
+if "%choice%"=="3" goto remove_defender_files
+if "%choice%"=="4" goto verify_defender
 if "%choice%"=="0" exit /b
 
 echo. & echo [ERROR] Invalid selection. Please choose a valid option between (0-4)
-pause & goto MAIN_MENU
+pause & goto main
 
 :REMOVE_DEFENDER_FILES
 echo. & echo Removing Defender files
@@ -74,14 +74,12 @@ call :restart
 call :go
 if errorlevel 2 (goto main) else (exit /b)
 
-:REMOVE_ANTIVIRUS
+:remove_antivirus
 echo. & echo Removing Windows Defender Antivirus Components
 for /r "script\Remove_defender" %%f in (*.reg) do (
     start /wait "" "script\PowerRun.exe" /TI /SW:0 regedit.exe /s "%%f"
 )
-call :GO & exit /b
 
-:VERIFY_DEFENDER
 call :restart
 call :go
 if errorlevel 2 (goto main) else (exit /b)
@@ -90,12 +88,11 @@ set /a OK=0
 set /a WARN=0
 set /a KO=0
 
-echo.
-call :section "1) Leftover folders removed by S"
-call :check_folder_missing "C:\ProgramData\Microsoft\Windows Defender" "ProgramData\Microsoft\Windows Defender"
-call :check_folder_missing "C:\Program Files\Windows Defender" "Program Files\Windows Defender"
-call :check_folder_missing "C:\Program Files (x86)\Windows Defender" "Program Files (x86)\Windows Defender"
-call :check_folder_missing "C:\Program Files\Windows Defender Advanced Threat Protection" "Program Files\Windows Defender Advanced Threat Protection"
+call :section "1) Leftover folders removed"
+call :check_folder_missing "%ProgramData%\Microsoft\Windows Defender" "ProgramData\Microsoft\Windows Defender"
+call :check_folder_missing "%ProgramFiles%\Windows Defender" "Program Files\Windows Defender"
+call :check_folder_missing "%ProgramFiles(x86)%\Windows Defender" "Program Files (x86)\Windows Defender"
+call :check_folder_missing "%ProgramFiles%\Windows Defender Advanced Threat Protection" "Program Files\Windows Defender Advanced Threat Protection"
 
 call :section "2) Leftover files removed"
 call :check_files_missing "%windir%\System32\smartscreen.exe" "SmartScreen EXE"
@@ -127,12 +124,12 @@ if errorlevel 1 (
     call :ok "SecHealthUI is absent"
 )
 
-schtasks /query /fo list /v 2>nul | findstr /I /C:"\Microsoft\Windows\Windows Defender\" >nul
 call :section "5) Windows Defender scheduled tasks"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "if (Get-ScheduledTask -TaskPath '\Microsoft\Windows\Windows Defender\*' -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }"
 if errorlevel 1 (
-    call :ok "No Windows Defender scheduled tasks found"
-) else (
     call :warn "Windows Defender scheduled tasks are still present"
+) else (
+    call :ok "No Windows Defender scheduled tasks found"
 )
 
 call :section "6) Consistency checks (WARN if they do not match)"
@@ -148,22 +145,21 @@ echo.
 echo =========================================================
 echo                         SUMMARY
 echo =========================================================
-echo OK   : %OK%
-echo WARN : %WARN%
-echo KO   : %KO%
-echo.
+echo [REMOVED]   : %OK%
+echo [PRESENT]   : %KO%
+echo [WARN]      : %WARN%
 
-if %KO% EQU 0 (
-    if %WARN% EQU 0 (
-        echo FINAL RESULT: everything appears to have been removed correctly.
+if %KO% equ 0 (
+    if %WARN% equ 0 (
+        echo FINAL RESULT: everything appears to have been removed correctly
     ) else (
-        echo FINAL RESULT: removal was probably successful, but some secondary checks should be reviewed.
+        echo FINAL RESULT: removal was probably successful, but some secondary checks should be reviewed
     )
 ) else (
-    echo FINAL RESULT: something still appears to be present or not fully removed.
+    echo FINAL RESULT: something still appears to be present or not fully removed
 )
 
-call :GO & exit /b
+call :go & goto main
 
 
 
@@ -190,9 +186,9 @@ exit /b
 :check_reg_missing
 reg query "%~1" >nul 2>&1
 if errorlevel 1 (
-    call :ok "%~2 ABSENT"
+    call :ok "%~2"
 ) else (
-    call :ko "%~2 PRESENT"
+    call :ko "%~2"
 )
 exit /b
 
@@ -207,7 +203,12 @@ exit /b
 
 :ok
 set /a OK+=1
-echo [OK]   %~1
+echo [REMOVED]   %~1
+exit /b
+
+:ko
+set /a KO+=1
+echo [PRESENT]   %~1
 exit /b
 
 :warn
@@ -215,9 +216,6 @@ set /a WARN+=1
 echo [WARN] %~1
 exit /b
 
-:ko
-set /a KO+=1
-echo [KO]   %~1
 :restart
 echo. & echo Restarting your device is necessary to apply changes
 choice /C YN /N /M "Do you want to restart now? [Y/n]: "
@@ -228,6 +226,6 @@ if !errorlevel! equ 1 (
 )
 exit /b
 
-:GO
+:go
 echo. & echo The operation is done.
 pause & exit /b
