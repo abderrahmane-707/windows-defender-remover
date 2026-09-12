@@ -97,7 +97,12 @@ call :check_folder_missing "C:\Program Files\Windows Defender" "Program Files\Wi
 call :check_folder_missing "C:\Program Files (x86)\Windows Defender" "Program Files (x86)\Windows Defender"
 call :check_folder_missing "C:\Program Files\Windows Defender Advanced Threat Protection" "Program Files\Windows Defender Advanced Threat Protection"
 
-call :section "2) Services / drivers the tool is supposed to remove"
+call :section "2) Leftover files removed"
+call :check_files_missing "%windir%\System32\smartscreen.exe" "SmartScreen EXE"
+call :check_files_missing "%windir%\System32\smartscreen.dll" "SmartScreen DLL"
+call :check_files_missing "%windir%\System32\smartscreenps.dll" "SmartScreen PS DLL"
+
+call :section "3) Services / drivers the tool is supposed to remove"
 call :check_reg_missing "HKLM\SYSTEM\CurrentControlSet\Services\WinDefend" "WinDefend service"
 call :check_reg_missing "HKLM\SYSTEM\CurrentControlSet\Services\WdFilter" "WdFilter driver"
 call :check_reg_missing "HKLM\SYSTEM\CurrentControlSet\Services\WdBoot" "WdBoot driver"
@@ -114,7 +119,7 @@ call :check_reg_missing "HKLM\SYSTEM\CurrentControlSet\Services\webthreatdefsvc"
 call :check_reg_missing "HKLM\SYSTEM\CurrentControlSet\Services\webthreatdefusersvc" "webthreatdefusersvc service"
 call :check_reg_missing "HKLM\SYSTEM\CurrentControlSet\Services\whesvc" "whesvc service"
 
-call :section "3) Windows Security App (SecHealthUI)"
+call :section "4) Windows Security App (SecHealthUI)"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$a = Get-AppxPackage -AllUsers *SecHealthUI* -ErrorAction SilentlyContinue; $p = Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue; $found = $false; foreach ($item in $p) { if ($item.PackageName -like '*SecHealthUI*') { $found = $true } }; if (($null -ne $a) -or $found) { exit 1 } else { exit 0 }"
 if errorlevel 1 (
     call :ko "SecHealthUI is still present"
@@ -122,15 +127,15 @@ if errorlevel 1 (
     call :ok "SecHealthUI is absent"
 )
 
-call :section "4) Windows Defender scheduled tasks"
 schtasks /query /fo list /v 2>nul | findstr /I /C:"\Microsoft\Windows\Windows Defender\" >nul
+call :section "5) Windows Defender scheduled tasks"
 if errorlevel 1 (
     call :ok "No Windows Defender scheduled tasks found"
 ) else (
     call :warn "Windows Defender scheduled tasks are still present"
 )
 
-call :section "5) Consistency checks (WARN if they do not match)"
+call :section "6) Consistency checks (WARN if they do not match)"
 call :check_reg_contains_warn "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" "SettingsPageVisibility" "hide:windowsdefender;" "Windows Security page is hidden"
 call :check_reg_contains_warn "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" "SmartScreenEnabled" "off" "Explorer SmartScreen is set to off"
 call :check_reg_contains_warn "HKLM\SOFTWARE\Policies\Microsoft\Windows\System" "EnableSmartScreen" "0x0" "EnableSmartScreen = 0"
@@ -168,6 +173,10 @@ echo.
 echo ---------------------------------------------------------
 echo %~1
 echo ---------------------------------------------------------
+exit /b
+
+:check_files_missing
+call :check_folder_missing "%~1" "%~2"
 exit /b
 
 :check_folder_missing
