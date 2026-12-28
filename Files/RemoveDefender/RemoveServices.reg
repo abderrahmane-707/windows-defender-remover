@@ -1,7 +1,6 @@
 Windows Registry Editor Version 5.00
 
 ; Remove Defender and Windows Security Services
-
 [-HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\MsSecCore]
 
 [-HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wscsvc]

@@ -1,7 +1,6 @@
 Windows Registry Editor Version 5.00
 
 ; Disable Windows Defender Security Center Notifications
-
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\default\WindowsDefenderSecurityCenter\DisableEnhancedNotifications]
 "value"=dword:00000001
 
@@ -12,7 +11,6 @@ Windows Registry Editor Version 5.00
 "value"=dword:00000001
 
 ; Disable Windows Security Center Notifications
-
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Security Center]
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Security Center]

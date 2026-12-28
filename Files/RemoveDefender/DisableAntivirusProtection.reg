@@ -1,15 +1,13 @@
 Windows Registry Editor Version 5.00
 
-; disabling Antivirus
-
+; Disabling Antivirus
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender]
 "DisableRoutinelyTakingAction"=dword:00000001
 "ServiceKeepAlive"=dword:00000000
 "AllowFastServiceStartup"=dword:00000000
 "DisableLocalAdminMerge"=dword:00000001
 
-; disable overwriting real time protection settings
-
+; Disable overwriting real time protection settings
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection]
 "LocalSettingOverrideDisableOnAccessProtection"=dword:00000000
 "LocalSettingOverrideRealtimeScanDirection"=dword:00000000

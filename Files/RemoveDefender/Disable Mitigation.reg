@@ -4,19 +4,16 @@ Windows Registry Editor Version 5.00
 "UserPreference"=dword:00000002
 
 ; In-kernel Mitigations
-
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\kernel]
 "MitigationAuditOptions"=hex:00,00,00,00,00,00,20,22,00,00,00,00,00,00,00,20,00,00,00,00,00,00,00,00
 "MitigationOptions"=hex:00,22,22,20,22,20,22,22,20,00,00,00,00,20,00,20,00,00,00,00,00,00,00,00
 "KernelSEHOPEnabled"=dword:00000000
 
 ; Services Mitigations
-
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\SCMConfig]
 "EnableSvchostMitigationPolicy"=hex(b):00,00,00,00,00,00,00,00
 
 ; Remove Defender's Tamper Protection
-
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender\Features]
 "MpPlatformKillbitsFromEngine"=hex:00,00,00,00,00,00,00,00
 "TamperProtectionSource"=dword:00000000
